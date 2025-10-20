@@ -1,0 +1,208 @@
+const express = require("express");
+const path = require("path");
+const studentRoutes = require("./routes/studentRoutes");
+
+const app = express();
+
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+
+app.get("/", (req, res) => {
+  res.send("Welcome to Express Midterm Exam Lab");
+});
+
+app.use("/students", studentRoutes);
+
+
+app.listen(3000, () => {
+  console.log("http://localhost:3000");
+});
+
+
+
+
+
+const StudentModel = require("../models/studentModel");
+
+exports.listStudents = (req, res) => {
+  const students = StudentModel.getAll();
+  res.render("students", { students });
+};
+
+exports.viewStudent = (req, res) => {
+  const student = StudentModel.getById(Number(req.params.id));
+  if (!student) return res.status(404).send("Student not found");
+  res.render("studentDetails", { student });
+};
+
+exports.showAddForm = (req, res) => {
+  res.render("addStudent");
+};
+
+exports.addStudent = (req, res) => {
+  const { name, course } = req.body;
+  if (!name || !course) return res.status(400).send("Name and course required");
+  StudentModel.add({ name, course });
+  res.redirect("/students");
+};
+
+
+
+
+
+
+
+
+
+let students = [
+  { id: 1, name: "Juan Dela Cruz", course: "BSIT" },
+  { id: 2, name: "Maria Santos", course: "BSCS" },
+  { id: 3, name: "Jose Rizal", course: "BSIS" }
+];
+module.exports=students
+
+
+module.exports = {
+  getAll: () => students,
+  getById: (id) => students.find(s => s.id === id),
+  add: (student) => {
+    student.id = students.length + 1;
+    students.push(student);
+  }
+};
+
+
+
+const express = require("express");
+const router = express.Router();
+const studentController = require("../controllers/studentController");
+
+router.get("/", studentController.listStudents);
+router.get("/:id", studentController.viewStudent);
+router.get("/add/new", studentController.showAddForm);
+router.post("/add/new", studentController.addStudent);
+
+module.exports = router;
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Student</title>
+</head>
+<body>
+  <h1>Add New Student</h1>
+  <form action="/students/add/new" method="POST">
+    <label>Name:</label>
+    <input type="text" name="name" required><br><br>
+    <label>Course:</label>
+    <input type="text" name="course" required><br><br>
+    <button type="submit">Add Student</button>
+  </form>
+  <br>
+  <a href="/students">Back to Students List</a>
+</body>
+</html>
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Home</title>
+</head>
+<body>
+  <h1>Welcome to Express Midterm Exam Lab</h1>
+  <a href="/students">View Students</a>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Details</title>
+</head>
+<body>
+  <h1>Student Details</h1>
+  <p><b>ID:</b> <%= student.id %></p>
+  <p><b>Name:</b> <%= student.name %></p>
+  <p><b>Course:</b> <%= student.course %></p>
+  <a href="/students">Back to List</a>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Students List</title>
+</head>
+<body>
+  <h1>List of Students</h1>
+  <a href="/students/add/new">Add New Student</a>
+  <table border="1" cellpadding="10">
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Course</th>
+      <th>Action</th>
+    </tr>
+    <% students.forEach(student => { %>
+      <tr>
+        <td><%= student.id %></td>
+        <td><%= student.name %></td>
+        <td><%= student.course %></td>
+        <td><a href="/students/<%= student.id %>">View</a></td>
+      </tr>
+    <% }) %>
+  </table>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
